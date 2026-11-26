@@ -234,20 +234,19 @@ in
     containers = lib.mapAttrs (_: mkContainer) (lib.filterAttrs (_: s: s.container != null) mine);
 
     services.nginx = {
-      virtualHosts = lib.listToAttrs (
-        map (
-          e:
-          lib.nameValuePair e.n (
-            lib.mkMerge [
-              (mkHttpVhost e)
-              e.v.vhost
-            ]
-          )
-        ) httpEntries
-      );
+      virtualHosts =
+        httpEntries
+        |> map (e: {
+          name = e.n;
+          value = lib.mkMerge [
+            (mkHttpVhost e)
+            e.v.vhost
+          ];
+        })
+        |> lib.listToAttrs;
     }
     // lib.optionalAttrs (streamEntries != [ ]) {
-      streamConfig = lib.concatStringsSep "\n" (map mkStream streamEntries);
+      streamConfig = lib.concatMapStringsSep "\n" mkStream streamEntries;
     };
 
     networking.firewall.allowedTCPPorts = map (e: e.v.listen) streamEntries;
@@ -304,9 +303,11 @@ in
 
     assertions = [
       {
-        assertion = lib.all (n: lib.elem n (cfg.domainsByHost.${hostName} or [ ])) (
-          lib.filter isDomainName (lib.attrNames config.services.nginx.virtualHosts)
-        );
+        assertion =
+          config.services.nginx.virtualHosts
+          |> lib.attrNames
+          |> lib.filter isDomainName
+          |> lib.all (n: lib.elem n (cfg.domainsByHost.${hostName} or [ ]));
         message = "nginx serves a name missing from local.platform";
       }
       {

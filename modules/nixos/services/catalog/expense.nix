@@ -45,8 +45,8 @@
           Type = "oneshot";
           RemainAfterExit = true;
           WorkingDirectory = "/shared/ExpenseTracker";
-          ExecStart = "${pkgs.docker}/bin/docker compose -f docker-compose.yml up -d";
-          ExecStop = "${pkgs.docker}/bin/docker compose -f docker-compose.yml down";
+          ExecStart = "${lib.getExe pkgs.docker} compose -f docker-compose.yml up -d";
+          ExecStop = "${lib.getExe pkgs.docker} compose -f docker-compose.yml down";
         };
 
         wantedBy = [ "multi-user.target" ];

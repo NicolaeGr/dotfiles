@@ -20,7 +20,7 @@ mkTarget {
   switcherScript = ''
     mkdir -p "$HOME/.config/bat/themes"
     ln -sfn "$HT_THEME_DIR/bat.tmTheme" "$HOME/.config/bat/themes/ht.tmTheme"
-    ${pkgs.bat}/bin/bat cache --build >/dev/null 2>&1 || true
+    ${lib.getExe pkgs.bat} cache --build >/dev/null 2>&1 || true
   '';
 
   targetConfig = {

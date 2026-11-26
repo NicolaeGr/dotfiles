@@ -27,11 +27,11 @@ mkTarget {
       prefer_dark="1"
     fi
 
-    ${pkgs.dconf}/bin/dconf write /org/gnome/desktop/interface/color-scheme "'$scheme'"
-    ${pkgs.dconf}/bin/dconf write /org/gnome/desktop/interface/gtk-theme "'$gtk_theme'"
-    ${pkgs.dconf}/bin/dconf write /org/gnome/desktop/interface/icon-theme ${lib.escapeShellArg "'${cfg.iconTheme.name}'"}
-    ${pkgs.dconf}/bin/dconf write /org/gnome/desktop/interface/cursor-theme ${lib.escapeShellArg "'${cfg.cursorTheme.name}'"}
-    ${pkgs.dconf}/bin/dconf write /org/gnome/desktop/interface/cursor-size ${toString cfg.cursorTheme.size}
+    ${lib.getExe pkgs.dconf} write /org/gnome/desktop/interface/color-scheme "'$scheme'"
+    ${lib.getExe pkgs.dconf} write /org/gnome/desktop/interface/gtk-theme "'$gtk_theme'"
+    ${lib.getExe pkgs.dconf} write /org/gnome/desktop/interface/icon-theme ${lib.escapeShellArg "'${cfg.iconTheme.name}'"}
+    ${lib.getExe pkgs.dconf} write /org/gnome/desktop/interface/cursor-theme ${lib.escapeShellArg "'${cfg.cursorTheme.name}'"}
+    ${lib.getExe pkgs.dconf} write /org/gnome/desktop/interface/cursor-size ${toString cfg.cursorTheme.size}
 
     mkdir -p "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"
     for version in 3.0 4.0; do

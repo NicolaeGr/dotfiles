@@ -15,15 +15,17 @@ let
 
   enabled = lib.filterAttrs (_: s: s.enable) cfg.services;
 
-  dups = xs: lib.unique (lib.filter (x: lib.count (y: y == x) xs > 1) xs);
+  dups = xs: xs |> lib.filter (x: lib.count (y: y == x) xs > 1) |> lib.unique;
 
   # [{ sn, svc, n, v, port }] for one ingress kind over all enabled services.
   each =
     sel:
-    lib.concatLists (
-      lib.mapAttrsToList (
-        sn: svc:
-        lib.mapAttrsToList (n: v: {
+    enabled
+    |> lib.mapAttrsToList (
+      sn: svc:
+      sel svc
+      |> lib.mapAttrsToList (
+        n: v: {
           inherit
             sn
             svc
@@ -31,9 +33,10 @@ let
             v
             ;
           port = portOf sn svc v.port;
-        }) (sel svc)
-      ) enabled
-    );
+        }
+      )
+    )
+    |> lib.concatLists;
 in
 {
   inherit

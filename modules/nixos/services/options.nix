@@ -37,9 +37,16 @@ let
   tlsOpt = mkOpt types.bool true;
   linesOpt = mkOpt types.lines "";
 
-  domainsByHost = lib.mapAttrs (
-    _: es: lib.unique (lib.filter isDomainName (lib.concatMap (e: [ e.n ] ++ e.v.aliases) es))
-  ) (lib.groupBy (e: e.svc.host) flat.http);
+  domainsByHost =
+    flat.http
+    |> lib.groupBy (e: e.svc.host)
+    |> lib.mapAttrs (
+      _: es:
+      es
+      |> lib.concatMap (e: [ e.n ] ++ e.v.aliases)
+      |> lib.filter isDomainName
+      |> lib.unique
+    );
 
   internalRecords = map (e: {
     name = e.n;
@@ -49,15 +56,16 @@ let
     inherit (e) port;
   }) flat.internal;
 
-  endpoints = lib.listToAttrs (
-    map (
-      r:
-      lib.nameValuePair r.name {
+  endpoints =
+    internalRecords
+    |> map (r: {
+      name = r.name;
+      value = {
         host = r.fqdn;
         inherit (r) port;
-      }
-    ) internalRecords
-  );
+      };
+    })
+    |> lib.listToAttrs;
 
   namedServices = lib.mapAttrsToList (name: svc: { inherit name svc; }) platformLib.enabled;
 

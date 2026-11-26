@@ -91,9 +91,9 @@
 
               WorkingDirectory = "/var/lib/deploy";
 
-              ExecStartPre = "${pkgs.coreutils}/bin/sleep 10";
+              ExecStartPre = "${lib.getExe' pkgs.coreutils "sleep"} 10";
 
-              ExecStart = "${pkgs.seanime}/bin/seanime";
+              ExecStart = lib.getExe pkgs.seanime;
 
               Restart = "on-failure";
 

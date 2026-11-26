@@ -18,6 +18,7 @@
 
       module =
         {
+          lib,
           pkgs,
           svc,
           endpoints,
@@ -48,7 +49,7 @@
 
               WorkingDirectory = "${mnemo}/share/mnemo";
               EnvironmentFile = "/var/lib/mnemo/mnemo.env";
-              ExecStart = "${mnemo}/bin/server";
+              ExecStart = lib.getExe' mnemo "server";
 
               Restart = "on-failure";
               RestartSec = "5s";

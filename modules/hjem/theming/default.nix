@@ -3,6 +3,7 @@
 # Themes render into one store path. ht swaps a symlink to the selected
 # theme directory and runs each enabled target's switch hook.
 {
+  configLib,
   lib,
   pkgs,
   config,
@@ -126,21 +127,19 @@ let
 
   renderCommands =
     themeName: theme:
-    lib.concatStrings (
-      lib.mapAttrsToList (
-        _: target:
-        lib.concatStrings (
-          lib.mapAttrsToList (output: template: ''
-            mkdir -p "$out/$(dirname ${lib.escapeShellArg output})"
-            ${pkgs.bash}/bin/bash ${./render.sh} \
-              --colors ${lib.escapeShellArg (toString (colorsFile themeName theme))} \
-              --template ${template} \
-              --output "$out/"${lib.escapeShellArg output} \
-              --name ${lib.escapeShellArg themeName}
-          '') target.templates
-        )
-      ) targets
-    );
+    lib.concatMapStrings (
+      target:
+      lib.concatStrings (
+        lib.mapAttrsToList (output: template: ''
+          mkdir -p "$out/$(dirname ${lib.escapeShellArg output})"
+          ${lib.getExe pkgs.bash} ${./render.sh} \
+            --colors ${lib.escapeShellArg (toString (colorsFile themeName theme))} \
+            --template ${template} \
+            --output "$out/"${lib.escapeShellArg output} \
+            --name ${lib.escapeShellArg themeName}
+        '') target.templates
+      )
+    ) (lib.attrValues targets);
 
   themeDrv =
     themeName: theme:
@@ -218,15 +217,13 @@ let
   ]
   ++ lib.optional (cfg.iconTheme.package != null) cfg.iconTheme.package
   ++ lib.optional (cfg.cursorTheme.package != null) cfg.cursorTheme.package
-  ++ lib.concatLists (lib.mapAttrsToList (_: target: target.packages) targets);
+  ++ lib.concatMap (t: t.packages) (lib.attrValues targets);
 in
 {
   imports = [
     ./options.nix
   ]
-  ++ lib.mapAttrsToList (name: _: ./targets + "/${name}") (
-    lib.filterAttrs (_: type: type == "directory") (builtins.readDir ./targets)
-  );
+  ++ configLib.scanPaths ./targets;
 
   config = lib.mkIf cfg.enable (
     lib.mkMerge [

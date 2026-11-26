@@ -17,7 +17,7 @@ mkTarget {
   };
 
   switcherScript = ''
-    ${pkgs.procps}/bin/pkill -USR1 -x kitty >/dev/null 2>&1 || true
+    ${lib.getExe' pkgs.procps "pkill"} -USR1 -x kitty >/dev/null 2>&1 || true
   '';
 
   targetConfig = {

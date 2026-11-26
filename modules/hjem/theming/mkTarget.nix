@@ -20,10 +20,8 @@ let
   enabled = config.local.theming.targets.${name}.enable && condition;
 in
 {
-  options.local.theming.targets.${name}.enable = lib.mkOption {
-    type = lib.types.bool;
+  options.local.theming.targets.${name}.enable = lib.mkEnableOption "the ${name} theming target" // {
     default = defaultEnabled;
-    description = "Whether to enable the ${name} theming target.";
   };
 
   config = lib.mkMerge [

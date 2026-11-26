@@ -141,7 +141,7 @@ in
               Group = "users";
               WorkingDirectory = "${baseDir}/soularr";
 
-              ExecStart = "${pkgs.soularr}/bin/soularr --config-dir ${baseDir}/soularr";
+              ExecStart = "${lib.getExe pkgs.soularr} --config-dir ${baseDir}/soularr";
 
               Restart = "on-failure";
               RestartSec = "10s";

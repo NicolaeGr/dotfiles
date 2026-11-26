@@ -18,8 +18,13 @@ mkTarget {
 
   switcherScript = ''
     if [ -n "''${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
-      ${pkgs.hyprland}/bin/hyprctl setcursor ${lib.escapeShellArg cfg.cursorTheme.name} ${toString cfg.cursorTheme.size} >/dev/null 2>&1 || true
-      ${pkgs.hyprland}/bin/hyprctl reload >/dev/null 2>&1 || true
+      hyprctl=${lib.getExe' pkgs.hyprland "hyprctl"}
+      "$hyprctl" setcursor ${lib.escapeShellArg cfg.cursorTheme.name} ${toString cfg.cursorTheme.size} >/dev/null 2>&1 || true
+
+      theme_lua="''${HT_THEME_DIR:-}/hyprland.lua"
+      if [ -r "$theme_lua" ]; then
+        "$hyprctl" eval "$(<"$theme_lua")" >/dev/null 2>&1 || true
+      fi
     fi
   '';
 

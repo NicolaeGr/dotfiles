@@ -30,8 +30,8 @@
             Type = "oneshot";
             RemainAfterExit = true;
             WorkingDirectory = "/shared/fast-ceiti";
-            ExecStart = "${pkgs.bash}/bin/bash ./sail up -d";
-            ExecStop = "${pkgs.bash}/bin/bash ./sail down";
+            ExecStart = "${lib.getExe pkgs.bash} ./sail up -d";
+            ExecStop = "${lib.getExe pkgs.bash} ./sail down";
             Restart = "on-failure";
             KillMode = "process";
             TimeoutStopSec = 10;
@@ -55,10 +55,10 @@
             wantedBy = [ "multi-user.target" ];
             serviceConfig = {
               ExecStart = ''
-                ${pkgs.docker}/bin/docker exec -w /var/www/html fast-ceiti-laravel.test-1 php artisan queue:work redis  --sleep=3 --tries=3 --timeout=90
+                ${lib.getExe pkgs.docker} exec -w /var/www/html fast-ceiti-laravel.test-1 php artisan queue:work redis  --sleep=3 --tries=3 --timeout=90
               '';
               ExecStop = ''
-                ${pkgs.docker}/bin/docker exec fast-ceiti-laravel.test-1 pkill -f "artisan queue:work"
+                ${lib.getExe pkgs.docker} exec fast-ceiti-laravel.test-1 pkill -f "artisan queue:work"
               '';
               Restart = "always";
               KillMode = "process";
@@ -69,7 +69,7 @@
       );
 
       services.cron.systemCronJobs = [
-        "* * * * * victor  ${pkgs.docker}/bin/docker exec -w /var/www/html fast-ceiti-laravel.test-1 php artisan schedule:run >> /dev/null 2>&1"
+        "* * * * * victor  ${lib.getExe pkgs.docker} exec -w /var/www/html fast-ceiti-laravel.test-1 php artisan schedule:run >> /dev/null 2>&1"
       ];
     })
   ];
