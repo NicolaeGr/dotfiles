@@ -21,7 +21,6 @@ let
   src = fetchurl {
     name = "${pname}-${version}.tar.gz";
     url = "https://lidarr.servarr.com/v1/update/nightly/updatefile?os=linux&arch=x64&runtime=netcore";
-    hash = "sha256-2TDLp4q83y5PMSIjfn2KWN4Vcrza5jiGCC1PVJDt+DQ=";
   };
 
   rawBinaries = stdenv.mkDerivation {
