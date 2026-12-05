@@ -19,6 +19,10 @@
     environment.systemPackages = with pkgs; [
       android-tools
       devenv
+
+      clang
     ];
+
+    programs.tack.enable = true;
   };
 }
