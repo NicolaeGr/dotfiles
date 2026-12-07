@@ -8,15 +8,10 @@ let
       https = true;
       extra = "proxy_buffering off; client_max_body_size 0;";
     };
-    # box1 = {
-    #   address = "10.250.0.11";
-    #   port = 22;
-    # };
-    # svc1 = {
-    #   address = "10.250.0.23";
-    #   port = 8080;
-    #   domain = "svc1.electrolit.biz";
-    # };
+    tsi-unsafe = {
+      address = "10.250.0.11";
+      port = 22;
+    };
   };
 
   mk =
