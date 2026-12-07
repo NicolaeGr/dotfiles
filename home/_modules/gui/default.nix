@@ -3,15 +3,17 @@
   pkgs,
   inputs,
   config,
+  configLib,
   ...
 }:
 {
+  imports = (configLib.scanPaths ./.);
+
   options.local.gui.enable = lib.mkEnableOption "Enable GUI";
 
   config = lib.mkIf config.local.gui.enable {
     packages = with pkgs; [
       firefox
-      librewolf
       inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
 
       gnome-calendar
