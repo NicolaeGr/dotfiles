@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, flakeRoot, ... }:
 {
   sops.secrets = {
     "autoupdate/deploy-key" = {
@@ -12,7 +12,7 @@
   services.autoupdate = {
     enable = true;
     user = "nicolae";
-    repoPath = "/home/nicolae/dotfiles";
+    repoPath = builtins.toString flakeRoot;
     deployKeyFile = config.sops.secrets."autoupdate/deploy-key".path;
 
     interval = "30min";
