@@ -1,6 +1,6 @@
 set quiet
 
-FLAKE_ROOT := `pwd`
+FLAKE_ROOT := justfile_directory()
 FLAKE_ROOT_FILE := ".flake-root.nix"
 
 REPO_STATUS := `git status --porcelain | grep -v '\.flake-root\.nix' || true`

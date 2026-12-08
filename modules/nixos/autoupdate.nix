@@ -21,6 +21,8 @@ let
       config.nix.package
       nixos-rebuild
       just
+      bash
+      gnugrep
     ];
     text = ''
       repo="$FLAKE_ROOT"
