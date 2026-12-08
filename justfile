@@ -5,22 +5,27 @@ FLAKE_ROOT_FILE := ".flake-root.nix"
 
 REPO_STATUS := `git status --porcelain | grep -v '\.flake-root\.nix' || true`
 BUILD_TAG_PREFIX := "build-"
+LOCK_FILE := FLAKE_ROOT + "/.git/build.lock"
 
 default:
     just --list
 
-build: _pre_build
-    echo "[+] Building and switching system from {{ FLAKE_ROOT }} via nh..."
-    trap 'just _post_build $? true' EXIT; \
-    nh os switch path:{{ FLAKE_ROOT }}
+build:
+    flock "{{ LOCK_FILE }}" just _build switch
 
-build-boot: _pre_build
-    echo "[+] Building system in boot mode from {{ FLAKE_ROOT }} via nh..."
-    trap 'just _post_build $? true' EXIT; \
-    nh os boot path:{{ FLAKE_ROOT }}
+build-boot:
+    flock "{{ LOCK_FILE }}" just _build boot
     just _ask-reboot
 
-build-vm: _pre_build
+build-vm:
+    flock "{{ LOCK_FILE }}" just _build-vm
+
+_build ACTION: _pre_build
+    echo "[+] Building system ({{ ACTION }}) from {{ FLAKE_ROOT }} via nh..."
+    trap 'just _post_build $? true' EXIT; \
+    nh os {{ ACTION }} {{ FLAKE_ROOT }}
+
+_build-vm: _pre_build
     echo "[+] Building system in VM mode from {{ FLAKE_ROOT }} via nh..."
     trap 'just _post_build $? true' EXIT; \
     nixos-rebuild build-vm --flake {{ FLAKE_ROOT }}
@@ -28,7 +33,7 @@ build-vm: _pre_build
 check HOST=`hostname`:
     echo "[+] Checking system for host {{ HOST }} from {{ FLAKE_ROOT }} via nh..."
     trap 'just _post_build $? false' EXIT; \
-    nh os build path:{{ FLAKE_ROOT }} -H {{ HOST }}
+    nh os build {{ FLAKE_ROOT }} -H {{ HOST }}
 
 update:
     echo "[+] Updating flake inputs for {{ FLAKE_ROOT }}..."
@@ -68,12 +73,9 @@ sops-update-keys FILE="secrets/secrets.yaml":
 
 _pre_build:
     #!/usr/bin/env bash
-    if [ -f "{{ FLAKE_ROOT_FILE }}" ] && [ "$(< "{{ FLAKE_ROOT_FILE }}")" = '"{{ FLAKE_ROOT }}"' ]; then
-        exit 0
-    fi
     printf '%s\n' '"{{ FLAKE_ROOT }}"' > "{{ FLAKE_ROOT_FILE }}"
     git add "{{ FLAKE_ROOT_FILE }}"
-    echo "[+] Updated {{ FLAKE_ROOT_FILE }}"
+    echo "[+] Staged {{ FLAKE_ROOT_FILE }}"
 
 _post_build EXIT_STATUS TAG:
     #!/usr/bin/env bash

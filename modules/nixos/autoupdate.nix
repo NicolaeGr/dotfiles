@@ -3,6 +3,7 @@
   lib,
   pkgs,
   hostName,
+  configVars,
   ...
 }:
 let
@@ -19,11 +20,13 @@ let
       coreutils
       config.nix.package
       nixos-rebuild
+      just
     ];
     text = ''
-      repo=${lib.escapeShellArg cfg.repoPath}
+      repo="$FLAKE_ROOT"
       state="$STATE_DIRECTORY"
-      flake_root="$repo/.flake-root.nix"
+      lock="$repo/.git/build.lock"
+      justfile="$repo/justfile"
 
       as_user() {
         runuser -u ${cfg.user} -- env HOME=${userHome} "$@"
@@ -33,57 +36,76 @@ let
           GIT_SSH_COMMAND="ssh -i ${cfg.deployKeyFile} -o IdentitiesOnly=yes -o BatchMode=yes" \
           git -C "$repo" "$@"
       }
+      just_() {
+        as_user just --justfile "$justfile" --working-directory "$repo" "$@"
+      }
 
-      if [ "$(git_ rev-parse --abbrev-ref HEAD)" != "${cfg.branch}" ]; then
-        echo "not on ${cfg.branch}; skipping"
+      as_user touch "$lock"
+      exec 9< "$lock"
+      if ! flock -w 3600 9; then
+        echo "build lock held for over an hour; skipping"
         exit 0
       fi
 
-      if [ -n "$(git_ status --porcelain --untracked-files=no)" ]; then
-        echo "working tree dirty; skipping"
-        exit 0
-      fi
-
-      git_ fetch origin
-      local_rev=$(git_ rev-parse HEAD)
-      remote_rev=$(git_ rev-parse "origin/${cfg.branch}")
-
-      if [ "$local_rev" != "$remote_rev" ]; then
-        if ! git_ merge-base --is-ancestor "$local_rev" "$remote_rev"; then
-          echo "local has unpushed or diverged commits; skipping"
+      while true; do
+        if [ "$(git_ rev-parse --abbrev-ref HEAD)" != "${cfg.branch}" ]; then
+          echo "not on ${cfg.branch}; skipping"
           exit 0
         fi
-        git_ merge --ff-only "origin/${cfg.branch}"
-      fi
 
-      head=$(git_ rev-parse HEAD)
-      deployed=""
-      if [ -f "$state/deployed" ]; then deployed=$(cat "$state/deployed"); fi
-      failed=""
-      if [ -f "$state/failed" ]; then failed=$(cat "$state/failed"); fi
+        if [ -n "$(git_ status --porcelain --untracked-files=no -- . ':!.flake-root.nix')" ]; then
+          echo "working tree dirty; skipping"
+          exit 0
+        fi
 
-      if [ "$head" = "$deployed" ]; then
-        echo "up to date at $head"
-        exit 0
-      fi
-      if [ "$head" = "$failed" ]; then
-        echo "$head already failed to build; waiting for a new commit"
-        exit 0
-      fi
+        git_ fetch origin
+        local_rev=$(git_ rev-parse HEAD)
+        remote_rev=$(git_ rev-parse "origin/${cfg.branch}")
 
-      printf '"%s"\n' "$repo" | as_user tee "$flake_root" > /dev/null
-      trap 'as_user rm -f "$flake_root"' EXIT
+        if [ "$local_rev" != "$remote_rev" ]; then
+          if ! git_ merge-base --is-ancestor "$local_rev" "$remote_rev"; then
+            echo "local has unpushed or diverged commits; skipping"
+            exit 0
+          fi
+          git_ merge --ff-only "origin/${cfg.branch}"
+        fi
 
-      echo "building $head"
-      if nixos-rebuild ${cfg.action} --flake "path:$repo#${hostName}"; then
+        head=$(git_ rev-parse HEAD)
+        deployed=""
+        if [ -f "$state/deployed" ]; then deployed=$(cat "$state/deployed"); fi
+        failed=""
+        if [ -f "$state/failed" ]; then failed=$(cat "$state/failed"); fi
+
+        if [ "$head" = "$deployed" ]; then
+          echo "up to date at $head"
+          exit 0
+        fi
+        if [ "$head" = "$failed" ]; then
+          echo "$head already failed to build; waiting for a new commit"
+          exit 0
+        fi
+
+        echo "building $head"
+        just_ _pre_build
+
+        if nixos-rebuild ${cfg.action} --flake "$repo#${hostName}"; then
+          rc=0
+        else
+          rc=$?
+        fi
+
+        just_ _post_build "$rc" true || true
+
+        if [ "$rc" -ne 0 ]; then
+          echo "$head" > "$state/failed"
+          echo "build failed for $head" >&2
+          exit 1
+        fi
+
         echo "$head" > "$state/deployed"
         rm -f "$state/failed"
         echo "done: $head"
-      else
-        echo "$head" > "$state/failed"
-        echo "build failed for $head" >&2
-        exit 1
-      fi
+      done
     '';
   };
 
@@ -125,7 +147,11 @@ in
 
     repoPath = lib.mkOption {
       type = lib.types.str;
-      description = "Checkout of the flake repo on this host.";
+      default = builtins.toString configVars.flakeRoot;
+      description = ''
+        Checkout of the flake repo on this host. Defaults to the path recorded in
+        `.flake-root.nix` at build time and exposed as `$FLAKE_ROOT`.
+      '';
     };
     user = lib.mkOption {
       type = lib.types.str;
@@ -165,7 +191,7 @@ in
       };
       port = lib.mkOption {
         type = lib.types.port;
-        default = 9000;
+        default = 7000;
       };
     };
   };
@@ -173,6 +199,15 @@ in
   config = lib.mkIf cfg.enable (
     lib.mkMerge [
       {
+        assertions = [
+          {
+            assertion = cfg.repoPath != "";
+            message = "services.autoupdate.repoPath is empty: configVars.flakeRoot is null. Build with `just build` once so .flake-root.nix exists.";
+          }
+        ];
+
+        environment.variables.FLAKE_ROOT = cfg.repoPath;
+
         programs.ssh.knownHosts."github.com".publicKey =
           "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
 
@@ -180,9 +215,9 @@ in
           description = "Fast-forward the flake repo and rebuild";
           after = [ "network-online.target" ];
           wants = [ "network-online.target" ];
-          # A switch must not restart the run that is performing it.
           restartIfChanged = false;
           stopIfChanged = false;
+          environment.FLAKE_ROOT = cfg.repoPath;
           serviceConfig = {
             Type = "oneshot";
             ExecStart = lib.getExe script;
