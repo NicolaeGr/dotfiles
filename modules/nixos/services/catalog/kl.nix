@@ -8,7 +8,11 @@ let
       https = true;
       extra = "proxy_buffering off; client_max_body_size 0;";
     };
-    tsi-unsafe = {
+    "unsafe.tsi" = {
+      address = "10.250.0.10";
+      port = 22;
+    };
+    "safe.tsi" = {
       address = "10.250.0.11";
       port = 22;
     };
