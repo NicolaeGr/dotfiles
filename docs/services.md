@@ -188,6 +188,17 @@ ingress.internal.pg.port = "postgres";
 
 This produces an `internalRecords` entry, `pg.internal` pointing at the service address and the resolved port, and an `endpoints.pg` value for container modules. It creates no nginx config. An internal record for a loopback address is useless to other machines, so give the service a real address.
 
+Set `fqdn` when the name should not sit under `internalDomain`:
+
+```nix
+ingress.internal.pg = {
+  port = "postgres";
+  fqdn = "pg.example.com";
+};
+```
+
+The rewrite then matches `pg.example.com` and its subdomains. `name` still keys `endpoints` and the duplicate check.
+
 ## Splitting a vhost by path
 
 A single hostname can apply different policies per location:

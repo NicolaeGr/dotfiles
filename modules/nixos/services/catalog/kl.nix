@@ -11,10 +11,12 @@ let
     "unsafe.tsi" = {
       address = "10.250.0.10";
       port = 22;
+      fqdn = "unsafe.tsi.electrolit.biz";
     };
     "safe.tsi" = {
       address = "10.250.0.11";
       port = 22;
+      fqdn = "safe.tsi.electrolit.biz";
     };
   };
 
@@ -24,6 +26,7 @@ let
       address,
       port,
       domain ? null,
+      fqdn ? null,
       https ? false,
       access ? "private",
       extra ? "",
@@ -33,7 +36,10 @@ let
       inherit address;
       ports.main = port;
       ingress = {
-        internal.${name}.port = "main";
+        internal.${name} = {
+          port = "main";
+          inherit fqdn;
+        };
       }
       // lib.optionalAttrs (domain != null) {
         http.${domain} = {

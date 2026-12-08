@@ -50,7 +50,7 @@ let
 
   internalRecords = map (e: {
     name = e.n;
-    fqdn = "${e.n}.${cfg.internalDomain}";
+    fqdn = if e.v.fqdn != null then e.v.fqdn else "${e.n}.${cfg.internalDomain}";
     ip = e.svc.address;
     host = e.svc.host;
     inherit (e) port;
@@ -134,7 +134,10 @@ let
   };
 
   internalEntry = types.submodule {
-    options.port = mkReq types.str;
+    options = {
+      port = mkReq types.str;
+      fqdn = mkOpt (types.nullOr types.str) null;
+    };
   };
 
   # Layer-4 ingress for protocols nginx should not proxy (games, databases).
