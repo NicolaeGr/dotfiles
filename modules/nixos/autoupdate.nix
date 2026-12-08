@@ -10,6 +10,9 @@ let
   cfg = config.services.autoupdate;
   wh = cfg.webhook;
   userHome = config.users.users.${cfg.user}.home;
+  experimentalFeatures = lib.concatStringsSep " " (
+    lib.toList config.nix.settings.experimental-features
+  );
 
   script = pkgs.writeShellApplication {
     name = "autoupdate";
@@ -95,7 +98,7 @@ let
         # Build as the repo owner so the git flake fetch passes libgit2's
         # ownership check, then activate that exact store path as root.
         toplevel=""
-        if toplevel=$(as_user nix build --no-link --print-out-paths "$toplevel_ref"); then
+        if toplevel=$(as_user nix --extra-experimental-features '${experimentalFeatures}' build --no-link --print-out-paths "$toplevel_ref"); then
           rc=0
         else
           rc=$?
