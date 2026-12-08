@@ -19,16 +19,18 @@ let
       util-linux
       coreutils
       config.nix.package
-      nixos-rebuild
       just
       bash
       gnugrep
+      nh
+      systemd
     ];
     text = ''
       repo="$FLAKE_ROOT"
       state="$STATE_DIRECTORY"
       lock="$repo/.git/build.lock"
       justfile="$repo/justfile"
+      toplevel_ref="$repo#nixosConfigurations.${hostName}.config.system.build.toplevel"
 
       as_user() {
         runuser -u ${cfg.user} -- env HOME=${userHome} "$@"
@@ -90,10 +92,21 @@ let
         echo "building $head"
         just_ _pre_build
 
-        if nixos-rebuild ${cfg.action} --flake "$repo#${hostName}"; then
+        # Build as the repo owner so the git flake fetch passes libgit2's
+        # ownership check, then activate that exact store path as root.
+        toplevel=""
+        if toplevel=$(as_user nix build --no-link --print-out-paths "$toplevel_ref"); then
           rc=0
         else
           rc=$?
+        fi
+
+        if [ "$rc" -eq 0 ]; then
+          if nh -e none os ${cfg.action} --bypass-root-check "$toplevel"; then
+            rc=0
+          else
+            rc=$?
+          fi
         fi
 
         just_ _post_build "$rc" true || true
