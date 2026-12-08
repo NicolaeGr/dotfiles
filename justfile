@@ -30,7 +30,7 @@ _build-vm: _pre_build
     trap 'just _post_build $? true' EXIT; \
     nixos-rebuild build-vm --flake {{ FLAKE_ROOT }}
 
-check HOST=`hostname`:
+check HOST=`hostname`: _pre_build
     echo "[+] Checking system for host {{ HOST }} from {{ FLAKE_ROOT }} via nh..."
     trap 'just _post_build $? false' EXIT; \
     nh os build {{ FLAKE_ROOT }} -H {{ HOST }}
