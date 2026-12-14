@@ -10,15 +10,30 @@ let
   driver = config.boot.kernelPackages.callPackage ../../../nix/pkgs/aic8800 { };
 
   reload = pkgs.writeShellScript "aic8800-reload" ''
-    # The xHCI controller loses power in S3, so the dongle reboots into
-    # mass-storage mode and re-enumerates. The module instance that was loaded
-    # before suspend cannot re-upload the firmware on the new device (the
-    # first patch-table open fails), so reload the modules once the device has
-    # switched back to its WLAN ID.
-    sleep 5
+    # The driver can't open its firmware when probed from a kworker (hotplug), only from modprobe.
+    has_iface() {
+      for d in /sys/class/net/*/device; do
+        [ "$(cat "$d/../idVendor" 2>/dev/null)" = a69c ] && return 0
+      done
+      return 1
+    }
+
+    if [ "''${1:-}" != --force ]; then
+      sleep 5
+      if has_iface; then
+        echo "AIC8800 interface already present, nothing to do"
+        exit 0
+      fi
+    fi
+
+    echo "Reloading the AIC8800 driver"
     ${pkgs.kmod}/bin/modprobe -r aic8800_fdrv aic_load_fw 2>/dev/null || true
     ${pkgs.kmod}/bin/modprobe aic_load_fw
     ${pkgs.kmod}/bin/modprobe aic8800_fdrv
+  '';
+
+  wifiReset = pkgs.writeShellScriptBin "wifi-reset" ''
+    exec ${pkgs.systemd}/bin/systemctl start aic8800-force-reload.service
   '';
 in
 {
@@ -28,6 +43,8 @@ in
   '';
 
   config = lib.mkIf cfg.enable {
+    environment.systemPackages = [ wifiReset ];
+
     boot.extraModulePackages = [ driver ];
     hardware.firmware = [ driver ];
 
@@ -47,32 +64,37 @@ in
     # radio interfaces only after that disk is ejected.
     services.udev.extraRules = ''
       ACTION=="add", SUBSYSTEM=="block", ENV{DEVTYPE}=="disk", KERNEL=="sd*", ATTRS{idVendor}=="a69c", ATTRS{idProduct}=="5721", RUN+="${pkgs.util-linux}/bin/eject /dev/%k"
+
+      ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="a69c", ATTR{idProduct}=="8d80", TAG+="systemd", ENV{SYSTEMD_WANTS}+="aic8800-reload.service"
     '';
 
-    # After resume the firmware must be uploaded again from scratch. The
-    # driver has no resume handler (its USB suspend/resume hooks are compiled
-    # out), and the requeued probe on the existing module instance fails, so
-    # the Wi-Fi interface never appears and btusb gets no controller. Reload
-    # the modules after the sleep transaction finishes.
-    systemd.services.aic8800-resume = {
-      description = "Reload the AIC8800 driver after resuming from sleep";
-      wantedBy = [
-        "suspend.target"
-        "hibernate.target"
-        "hybrid-sleep.target"
-        "suspend-then-hibernate.target"
-      ];
-      after = [
-        "suspend.target"
-        "hibernate.target"
-        "hybrid-sleep.target"
-        "suspend-then-hibernate.target"
-      ];
+    systemd.services.aic8800-reload = {
+      description = "Make sure the AIC8800 driver bound the WLAN device";
       serviceConfig = {
         Type = "oneshot";
         ExecStart = reload;
         TimeoutStartSec = 60;
       };
     };
+
+    systemd.services.aic8800-force-reload = {
+      description = "Reload the AIC8800 driver";
+      serviceConfig = {
+        Type = "oneshot";
+        ExecStart = "${reload} --force";
+        TimeoutStartSec = 60;
+      };
+    };
+
+    security.polkit.extraConfig = ''
+      polkit.addRule(function(action, subject) {
+        if (action.id == "org.freedesktop.systemd1.manage-units" &&
+            action.lookup("unit") == "aic8800-force-reload.service" &&
+            action.lookup("verb") == "start" &&
+            subject.isInGroup("wheel")) {
+          return polkit.Result.YES;
+        }
+      });
+    '';
   };
 }
