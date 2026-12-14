@@ -28,7 +28,7 @@ in
             "--remember"
             "--remember-user-session"
 
-            "--sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions:${config.services.displayManager.sessionData.desktops}/share/xsessions"
+            "--sessions /run/current-system/sw/share/wayland-sessions"
           ];
         };
       };
