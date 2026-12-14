@@ -1,26 +1,33 @@
-{ ... }: {
-  perSystem = { config, pkgs, ... }: {
-    devShells.default = pkgs.mkShell {
-      NIX_CONFIG = "extra-experimental-features = nix-command flakes pipe-operators";
+{ ... }:
+{
+  perSystem =
+    { config, pkgs, ... }:
+    {
+      devShells.default = pkgs.mkShellNoCC {
+        NIX_CONFIG = "extra-experimental-features = nix-command flakes pipe-operators";
 
-      buildInputs = config.checks.pre-commit-check.enabledPackages;
+        packages = config.checks.pre-commit-check.enabledPackages ++ [
+          pkgs.nix
+          pkgs.git
+          pkgs.just
+          pkgs.nixfmt
+          pkgs.nil
 
-      shellHook = ''
-        ${config.checks.pre-commit-check.shellHook}
-        git config --local push.followTags true
-      '';
+          pkgs.age
+          pkgs.ssh-to-age
+          pkgs.sops
+        ];
 
-      nativeBuildInputs = with pkgs; [
-        nix
-        git
-        just
-        nixfmt
-        nil
+        shellHook = ''
+          hooklog=$(mktemp)
+          {
+          ${config.checks.pre-commit-check.shellHook}
+          } >"$hooklog" 2>&1
+          grep -iE 'warning|error' "$hooklog" >&2 || true
+          rm -f "$hooklog"
 
-        age
-        ssh-to-age
-        sops
-      ];
+          git config --local push.followTags true
+        '';
+      };
     };
-  };
 }
