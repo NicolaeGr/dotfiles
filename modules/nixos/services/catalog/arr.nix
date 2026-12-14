@@ -35,15 +35,9 @@ in
     ) ports;
 
     container = {
-      mounts = {
-        "/storage" = {
-          hostPath = "/storage";
-          isReadOnly = false;
-        };
-        "/var/lib" = {
-          hostPath = "/var/lib";
-          isReadOnly = false;
-        };
+      mounts."/storage" = {
+        hostPath = "/storage";
+        isReadOnly = false;
       };
 
       module =
@@ -88,7 +82,7 @@ in
           services.lidarr = {
             enable = true;
             openFirewall = true;
-            package = pkgs.lidarr-nightly;
+            package = pkgs.lidarr;
             dataDir = "${baseDir}/lidarr";
             user = "deploy";
             group = "users";
@@ -120,9 +114,6 @@ in
             };
           };
 
-          systemd.services.slskd.serviceConfig.Environment = lib.mkAfter [
-            "APP_DIR=${baseDir}/slskd"
-          ];
           networking.firewall.allowedUDPPorts = [ svc.ports.slskd ];
           networking.firewall.allowedTCPPorts = [ svc.ports.slskd ];
 

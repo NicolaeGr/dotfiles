@@ -28,7 +28,7 @@ let
     lib.concatMap (
       a:
       if lib.hasInfix "/" a || isIpv4 a then
-        a
+        [ a ]
       else
         cfg.tiers.${a} or (throw "local.platform: unknown tier '${a}' in access")
     ) access;

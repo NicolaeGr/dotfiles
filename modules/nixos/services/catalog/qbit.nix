@@ -1,5 +1,6 @@
 {
   lib,
+  config,
   platformOwns,
   ...
 }:
@@ -20,6 +21,23 @@ in
     }
 
     (lib.mkIf (platformOwns "qbit") {
+      sops.secrets."qbittorrent/password_pbkdf2" = { };
+      sops.templates."qBittorrent.conf" = {
+        owner = "deploy";
+        restartUnits = [ "qbittorrent.service" ];
+        content = ''
+          [LegalNotice]
+          Accepted=true
+
+          [Preferences]
+          General\Locale=en
+          WebUI\CSRFProtection=false
+          WebUI\HostHeaderValidation=true
+          WebUI\Password_PBKDF2=${config.sops.placeholder."qbittorrent/password_pbkdf2"}
+          WebUI\Username=user
+        '';
+      };
+
       services.qbittorrent = {
         enable = true;
 
@@ -29,16 +47,7 @@ in
         profileDir = "${baseDir}/qbittorrent";
         webuiPort = 8020;
         openFirewall = true;
-        serverConfig = {
-          LegalNotice.Accepted = true;
-          Preferences = {
-            General.Locale = "en";
-            WebUI.CSRFProtection = false;
-            WebUI.HostHeaderValidation = true;
-            WebUI.Username = "user";
-            WebUI.Password_PBKDF2 = "@ByteArray(6/PxK1oTs3CuJ92zB2gzxg==:Efg0yQ8y9Jp3M1Y/IEA8G/DYWge3QwnHWhrwW/5tZbu5nVHuLQfJY7Bb2EwjOfJc9a044juSiKNgjZby+1wR3g==)";
-          };
-        };
+        configFile = config.sops.templates."qBittorrent.conf".path;
       };
     })
   ];

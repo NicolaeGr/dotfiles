@@ -10,7 +10,7 @@
         configVars.net.wg.serverIp
       ];
       vhost.locations."/" = {
-        root = ./.;
+        root = ./site;
         index = "index.html";
         extraConfig = ''
           default_type text/html;

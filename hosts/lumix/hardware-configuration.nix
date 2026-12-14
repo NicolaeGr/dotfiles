@@ -21,11 +21,12 @@
   boot.initrd.kernelModules = [ ];
 
   boot.kernelModules = [ "kvm-intel" ];
-  boot.kernelParams = [
-    "vm.panic_on_oom=1"
-    "kernel.panic=10"
-    "intel_pstate=active"
-  ];
+  boot.kernelParams = [ "intel_pstate=active" ];
+
+  boot.kernel.sysctl = {
+    "vm.panic_on_oom" = 1;
+    "kernel.panic" = 10;
+  };
 
   fileSystems."/" = {
     device = "/dev/disk/by-uuid/1b4b2f26-ac69-4b6b-90fe-dd9d70a2e8bb";
@@ -63,20 +64,7 @@
     ];
   };
 
-  # # Makes /storage sticky. New files stay in 'users' group
-  systemd.services.setup-storage-perms = {
-    script = ''
-      chmod g+s /storage
-
-      chown root:users /storage
-      chmod 0777 /storage
-    '';
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = "yes";
-      ExecStartPre = "-/bin/chmod 0777 /storage";
-    };
-  };
+  systemd.tmpfiles.rules = [ "z /storage 2777 root users -" ];
 
   swapDevices = [
     {
