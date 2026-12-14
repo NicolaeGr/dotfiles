@@ -20,6 +20,8 @@
   services.nginx.enable = true;
   services.croc.enable = true;
 
+  services.journald.settings.Journal.SystemMaxUse = "4G";
+
   hjem.extraModules = [
     {
       files.".zed_server" = {

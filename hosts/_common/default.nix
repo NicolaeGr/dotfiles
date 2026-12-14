@@ -26,6 +26,8 @@
   time.timeZone = lib.mkDefault "Europe/Chisinau";
   console.keyMap = "us";
 
+  services.journald.settings.Journal.SystemMaxUse = lib.mkDefault "1G";
+
   security.sudo.extraConfig = ''
     Defaults lecture = never
     Defaults pwfeedback

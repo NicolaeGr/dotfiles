@@ -55,7 +55,16 @@
           pnpm
         ];
 
+        environment.sessionVariables = {
+          GRADLE_USER_HOME = "$HOME/.cache/gradle";
+          RUSTUP_HOME = "$HOME/.cache/rustup";
+        };
+
         files = {
+          ".config/pnpm/config.yaml".text = ''
+            storeDir: ${config.directory}/.cache/pnpm/store
+          '';
+
           ".config/environment.d/10-pnpm.conf".text = ''
             PNPM_HOME=''${HOME}/.local/share/pnpm
             NPM_CONFIG_USERCONFIG=''${HOME}/.config/npm/npmrc
