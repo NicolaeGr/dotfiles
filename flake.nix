@@ -108,7 +108,8 @@
 
     nosh.url = "github:NicolaeGr/nosh";
     mnemo.url = "github:nicolaegr/mnemo";
+    sparkyfitness.url = "github:CodeWithCJ/SparkyFitness/v1.13.2";
 
-    sonora.url = "github:sonorahq/sonora";
+    sonora.url = "github:sonorahq/sonora/stable";
   };
 }
