@@ -20,13 +20,6 @@
     };
   };
 
-  master-hotfixes = final: _prev: {
-    master = import inputs.nixpkgs {
-      system = final.stdenv.hostPlatform.system;
-      config.allowUnfree = true;
-    };
-  };
-
   stable-packages = final: _prev: {
     stable = import inputs.nixpkgs-stable {
       system = final.stdenv.hostPlatform.system;
