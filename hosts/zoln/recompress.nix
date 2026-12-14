@@ -6,6 +6,7 @@ let
     "@nix"
     "@log"
     "@home"
+    "@games"
   ];
 in
 {

@@ -64,6 +64,23 @@
     ];
   };
 
+  fileSystems."/home/nicolae/Games" = {
+    device = "/dev/disk/by-uuid/b5d69511-ffa7-4246-9e32-6a1dec7e9af1";
+    fsType = "btrfs";
+    options = [
+      "subvol=@games"
+      "compress=zstd"
+      "noatime"
+    ];
+  };
+
+  fileSystems."/home/nicolae/.local/share/Steam/steamapps" = {
+    device = "/home/nicolae/Games/steamapps";
+    fsType = "none";
+    options = [ "bind" ];
+    depends = [ "/home/nicolae/Games" ];
+  };
+
   fileSystems."/boot" = {
     device = "/dev/disk/by-uuid/12CE-A600";
     fsType = "vfat";
