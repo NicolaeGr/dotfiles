@@ -1,4 +1,9 @@
-{ pkgs, ... }:
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}:
 let
   fx-autoconfig = pkgs.fetchFromGitHub {
     owner = "MrOtherGuy";
@@ -57,7 +62,7 @@ let
   profileRoot = ".config/librewolf/librewolf";
   profile = "default";
 in
-{
+lib.mkIf config.local.gui.enable {
   packages = [ librewolf' ];
 
   files = {

@@ -7,8 +7,8 @@
 {
   options.local.hw.bluetooth.enable = lib.mkEnableOption "Enable bluetooth support";
 
-  config =
-    lib.mkIf config.local.hw.bluetooth.enable {
+  config = lib.mkMerge [
+    (lib.mkIf config.local.hw.bluetooth.enable {
       hardware.bluetooth = {
         enable = true;
         powerOnBoot = true;
@@ -65,8 +65,9 @@
           };
         };
       };
-    }
-    // lib.mkIf (config.local.gui.enable && config.local.hw.bluetooth.enable) {
+    })
+    (lib.mkIf (config.local.gui.enable && config.local.hw.bluetooth.enable) {
       services.blueman.enable = true;
-    };
+    })
+  ];
 }

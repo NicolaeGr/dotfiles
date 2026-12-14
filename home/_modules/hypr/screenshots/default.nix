@@ -1,10 +1,11 @@
 {
   lib,
   pkgs,
+  config,
   configLib,
   ...
 }:
-{
+lib.mkIf config.local.gui.hypr.enable {
   files = {
     "screenshot.png" = {
       target = ".config/hypr/icons/screenshot.png";

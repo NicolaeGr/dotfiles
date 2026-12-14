@@ -8,11 +8,7 @@
 {
   imports = (configLib.scanPaths ./.);
 
-  options.local.dev.enable = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "Enable development environment";
-  };
+  options.local.dev.enable = lib.mkEnableOption "the development environment";
 
   config = lib.mkIf config.local.dev.enable (
     lib.mkMerge [
