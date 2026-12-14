@@ -46,7 +46,20 @@
     }
     {
       hardware.i2c.enable = true;
-      boot.extraModulePackages = [ config.boot.kernelPackages.it87 ];
+      # updates/ avoids the file clash with the in-tree it87 and takes priority in depmod.
+      boot.extraModulePackages = [
+        (config.boot.kernelPackages.it87.overrideAttrs (old: {
+          makeFlags = map (
+            f:
+            if lib.hasPrefix "MODDESTDIR=" f then
+              "MODDESTDIR=$(out)/lib/modules/${config.boot.kernelPackages.kernel.modDirVersion}/updates"
+            else if lib.hasPrefix "INSTALL_MOD_DIR=" f then
+              "INSTALL_MOD_DIR=updates"
+            else
+              f
+          ) old.makeFlags;
+        }))
+      ];
 
       boot.kernelModules = [
         "i2c-dev"
