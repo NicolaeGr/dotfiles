@@ -74,6 +74,11 @@
               cache=''${HOME}/.cache/npm
             '';
           };
+
+          ".cargo/config.toml".text = ''
+            [build]
+            build-dir = "${config.directory}/.cache/cargo/build/{workspace-path-hash}"
+          '';
         };
       }
       (lib.mkIf config.local.gui.enable {
