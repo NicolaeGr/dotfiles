@@ -11,6 +11,7 @@
 
   local.hw.audio.enable = true;
   local.hw.bluetooth.enable = true;
+  local.hw.homeSnapshots.enable = true;
 
   local.hw.splitKb = true;
 

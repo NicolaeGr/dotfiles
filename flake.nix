@@ -66,6 +66,10 @@
             lumix = mkHost "lumix";
           };
 
+          checks.x86_64-linux = lib.mapAttrs (
+            _: host: host.config.system.build.toplevel
+          ) self.nixosConfigurations;
+
           hjemModules = import ./modules/hjem;
           nixosModules = import ./modules/nixos;
 

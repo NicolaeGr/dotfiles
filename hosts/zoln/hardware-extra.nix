@@ -15,6 +15,7 @@
     {
       local.hw.audio.enable = true;
       local.hw.bluetooth.enable = true;
+      local.hw.homeSnapshots.enable = true;
       local.hw.aic8800.enable = true;
       boot.kernelParams = [ "snd_hda_intel.power_save=0" ];
 

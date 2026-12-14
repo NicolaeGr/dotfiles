@@ -35,6 +35,14 @@ check HOST=`hostname`: _pre_build
     trap 'just _post_build $? false' EXIT; \
     nh os build {{ FLAKE_ROOT }} -H {{ HOST }}
 
+check-all: _pre_build
+    echo "[+] Building all hosts from {{ FLAKE_ROOT }}..."
+    trap 'just _post_build $? false' EXIT; \
+    nix build --no-link \
+        {{ FLAKE_ROOT }}#checks.x86_64-linux.zoln \
+        {{ FLAKE_ROOT }}#checks.x86_64-linux.odin \
+        {{ FLAKE_ROOT }}#checks.x86_64-linux.lumix
+
 update:
     echo "[+] Updating flake inputs for {{ FLAKE_ROOT }}..."
     nix flake update
