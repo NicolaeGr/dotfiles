@@ -39,6 +39,7 @@
     fsType = "btrfs";
     options = [
       "subvol=@home"
+      "compress=zstd"
       "noatime"
     ];
   };
