@@ -265,13 +265,13 @@ Apps with their own deploys are pinned in `pins/<name>.json` instead of `flake.n
 | `type`  | Holds                | Read with                                            |
 | ------- | -------------------- | ---------------------------------------------------- |
 | `flake` | Commit and `narHash` | `configLib.pinnedFlake "mnemo"`, the flake's outputs |
-| `image` | A digest per image   | `configLib.pin "money"`, the parsed JSON             |
+| `image` | A digest per image   | `configLib.pin "expense"`, the parsed JSON             |
 
 An app's CI builds it, then starts the `Bump` workflow in this repo with `gh workflow run bump.yml -f app=<name>`. Image pins also pass `-f digests="server=sha256:... client=sha256:..."`. The workflow commits the new pin to `main`, and the push webhook makes lumix rebuild.
 
 The app's repo needs a `DOTFILES_TOKEN` secret: a fine-grained token for this repo with `Actions: Read and write`.
 
-To roll back, revert the bump commit and push. `money` also dumps its database to `/storage/backups/money` before every server start and keeps the last 3.
+To roll back, revert the bump commit and push. `expense` also dumps its database to `/storage/backups/expense` before every server start and keeps the last 3.
 
 ## Env files
 
@@ -291,7 +291,7 @@ env = {
 - Saving the file restarts `units`.
 - The service still has to load the file, through `environmentFiles` or `EnvironmentFile`, from `config.local.platform.services.<name>.env.path`.
 
-`catalog/money.nix` is a complete example.
+`catalog/expense.nix` is a complete example.
 
 ## Failure alerts
 
