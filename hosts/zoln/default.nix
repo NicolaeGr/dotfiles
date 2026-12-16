@@ -11,6 +11,7 @@
   ];
 
   local.dev.enable = true;
+  local.flakeFetch.enable = true;
 
   local.gui.hypr.enable = true;
 
