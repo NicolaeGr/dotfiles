@@ -185,7 +185,7 @@ just build
 | `just sops-decrypt`     | Prints a decrypted secrets file    |
 | `just sops-update-keys` | Re-encrypts for the current keys   |
 
-The dev shell installs `nil`, `nixfmt`, `just`, `sops`, `age`, and the pre-commit hooks. There is no CI.
+The dev shell installs `nil`, `nixfmt`, `just`, `sops`, `age`, and the pre-commit hooks. The only CI is the `Bump` workflow, described in `docs/services.md`.
 
 `mnemo` and `nosh` build from `nicolaegr.cachix.org`. `hosts/_common/nixpkgs.nix` trusts the key and lists the cache, so those builds substitute instead of compiling.
 
@@ -199,6 +199,7 @@ The dev shell installs `nil`, `nixfmt`, `just`, `sops`, `age`, and the pre-commi
 | `modules/`  | The `ht` engine and flake-wide modules          |
 | `secrets/`  | sops files                                      |
 | `docs/`     | Notes, including the service catalog reference  |
+| `pins/`     | Generated versions of separately deployed apps  |
 | `nix/`      | Dev shell, overlays, pre-commit checks          |
 
 ## License

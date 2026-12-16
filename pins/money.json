@@ -1,0 +1,13 @@
+{
+  "type": "image",
+  "images": {
+    "server": {
+      "name": "ghcr.io/nicolaegr/expense-server",
+      "digest": null
+    },
+    "client": {
+      "name": "ghcr.io/nicolaegr/expense-client",
+      "digest": null
+    }
+  }
+}

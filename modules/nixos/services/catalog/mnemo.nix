@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ configLib, ... }:
 {
   local.platform.services.mnemo = {
     host = "lumix";
@@ -25,7 +25,7 @@
           ...
         }:
         let
-          mnemo = inputs.mnemo.packages.${pkgs.stdenv.hostPlatform.system}.default;
+          mnemo = (configLib.pinnedFlake "mnemo").packages.${pkgs.stdenv.hostPlatform.system}.default;
         in
         {
           systemd.services.mnemo = {

@@ -215,7 +215,7 @@ ingress.http."obsidian.electrolit.biz" = {
 };
 ```
 
-A location inherits the server-level rules unless it defines its own. `access = "public"` at path level therefore emits `allow all;` to reset them; `access = null`, the default, keeps inheritance. Path locations proxy to the entry's port and keep the original URI, so `/_utils/` reaches CouchDB as `/_utils/...` without an explicit URI in `proxy_pass`.
+A location inherits the server-level rules unless it defines its own. `access = "public"` at path level therefore emits `allow all;` to reset them; `access = null`, the default, keeps inheritance. Path locations proxy to the entry's port, or to the key in `ports` named by the path's own `port`, and keep the original URI, so `/_utils/` reaches CouchDB as `/_utils/...` without an explicit URI in `proxy_pass`.
 
 ## Hand-written vhosts
 
@@ -257,6 +257,47 @@ Not everything belongs in a container. A native service keeps its entry but defi
 ```
 
 The `mkMerge` is required because a module cannot mix a top-level `local` attribute with an explicit `config`. Do not build the native config as one attrset computed from `config`; NixOS forces merge lists while it collects definitions, and that recurses.
+
+## Pinned apps
+
+Apps with their own deploys are pinned in `pins/<name>.json` instead of `flake.nix`. `pins/update.sh` writes these files.
+
+| `type`  | Holds                | Read with                                            |
+| ------- | -------------------- | ---------------------------------------------------- |
+| `flake` | Commit and `narHash` | `configLib.pinnedFlake "mnemo"`, the flake's outputs |
+| `image` | A digest per image   | `configLib.pin "money"`, the parsed JSON             |
+
+An app's CI builds it, then starts the `Bump` workflow in this repo with `gh workflow run bump.yml -f app=<name>`. Image pins also pass `-f digests="server=sha256:... client=sha256:..."`. The workflow commits the new pin to `main`, and the push webhook makes lumix rebuild.
+
+The app's repo needs a `DOTFILES_TOKEN` secret: a fine-grained token for this repo with `Actions: Read and write`.
+
+To roll back, revert the bump commit and push. `money` also dumps its database to `/storage/backups/money` before every server start and keeps the last 3.
+
+## Env files
+
+`env` gives a service an env file on the host, outside git and sops, that its owner edits without sudo:
+
+```nix
+env = {
+  owner = "adrian";
+  required = [ "DB_PASSWORD" "JWT_ACCESS_SECRET" ];
+  optional = [ "GEMINI_API_KEY" ];
+  units = [ "docker-expense-server" ];
+};
+```
+
+- The file is `/var/lib/app-env/<service>.env`, mode `0600`. When it is missing, systemd-tmpfiles creates it with the keys left empty. An existing file keeps its contents.
+- `units` are skipped, not failed, until every `required` key has a value.
+- Saving the file restarts `units`.
+- The service still has to load the file, through `environmentFiles` or `EnvironmentFile`, from `config.local.platform.services.<name>.env.path`.
+
+`catalog/money.nix` is a complete example.
+
+## Failure alerts
+
+`hosts/lumix/alerts.nix` defines `notify-telegram@`, which reports a failed unit to Telegram. Attach it with `onFailure = [ "notify-telegram@%n.service" ];`. Only `autoupdate` includes its log, since app logs can contain user data.
+
+A unit with `Restart=` also needs `RestartMode = "direct"` and a start limit, otherwise it alerts on every restart.
 
 ## What the model checks
 

@@ -12,7 +12,12 @@ let
   platformLib = import ./lib.nix {
     inherit lib cfg;
   };
-  inherit (platformLib) isDomainName isIpv4 dups;
+  inherit (platformLib)
+    isDomainName
+    isIpv4
+    portOf
+    dups
+    ;
 
   mine = lib.filterAttrs (_: s: s.host == hostName) platformLib.enabled;
   mineFlat = sel: lib.filter (e: e.svc.host == hostName) platformLib.flat.${sel};
@@ -68,11 +73,12 @@ let
       entry,
       access,
       extra,
+      port ? entry.port,
     }:
     {
       proxyPass = "${
         if entry.v.upstreamTls then "https" else "http"
-      }://${entry.svc.address}:${toString entry.port}";
+      }://${entry.svc.address}:${toString port}";
       extraConfig = lib.concatStringsSep "\n" (
         lib.filter (l: l != "") (
           accessLines {
@@ -113,6 +119,7 @@ let
             entry = e;
             inherit (pv) access;
             extra = pv.extraConfig;
+            port = if pv.port == null then e.port else portOf e.sn e.svc pv.port;
           }
         ) v.paths;
     }
@@ -194,6 +201,28 @@ let
       };
   };
 
+  envServices = lib.filterAttrs (_: s: s.env != null) mine;
+
+  envTemplate =
+    name: env:
+    pkgs.writeText "${name}.env" (
+      lib.concatLines (
+        [ "# Write values without quotes. Saving this file restarts ${name}." ]
+        ++ map (k: "${k}=") env.required
+        ++ lib.optional (env.optional != [ ]) "\n# Optional"
+        ++ map (k: "${k}=") env.optional
+      )
+    );
+
+  # ExecCondition skips the unit instead of failing it.
+  envCheck =
+    name: env:
+    pkgs.writeShellScript "${name}-env-check" ''
+      for key in ${lib.escapeShellArgs env.required}; do
+        ${lib.getExe pkgs.gnugrep} -q "^$key=." ${env.path} || { echo "$key is not set in ${env.path}"; exit 1; }
+      done
+    '';
+
   # The router marks traffic it allows and lets the NixOS firewall accept the
   # mark. Everything else from the WG interface is dropped before nixos-fw
   # gets a chance to apply its port rules.
@@ -232,6 +261,58 @@ in
 {
   config = {
     containers = lib.mapAttrs (_: mkContainer) (lib.filterAttrs (_: s: s.container != null) mine);
+
+    systemd.tmpfiles.settings.app-env = lib.mkIf (envServices != { }) (
+      {
+        "/var/lib/app-env".d.mode = "0755";
+      }
+      // lib.mapAttrs' (
+        name: s:
+        lib.nameValuePair s.env.path {
+          C = {
+            mode = "0600";
+            user = s.env.owner;
+            group = "root";
+            argument = toString (envTemplate name s.env);
+          };
+        }
+      ) envServices
+    );
+
+    systemd.paths = lib.mapAttrs' (
+      name: s:
+      lib.nameValuePair "${name}-env" {
+        wantedBy = [ "multi-user.target" ];
+        pathConfig.PathChanged = s.env.path;
+      }
+    ) envServices;
+
+    systemd.services = lib.mkMerge (
+      lib.mapAttrsToList (
+        name: s:
+        lib.genAttrs s.env.units (_: {
+          serviceConfig.ExecCondition = envCheck name s.env;
+        })
+        // {
+          "${name}-env" = {
+            description = "Restart ${name} after its env file changed";
+            serviceConfig = {
+              Type = "oneshot";
+              ExecStart =
+                let
+                  systemctl = "${config.systemd.package}/bin/systemctl";
+                  units = lib.escapeShellArgs (map (u: "${u}.service") s.env.units);
+                in
+                [
+                  # Repeated edits would otherwise count toward the start limit.
+                  "-${systemctl} reset-failed ${units}"
+                  "${systemctl} restart ${units}"
+                ];
+            };
+          };
+        }
+      ) envServices
+    );
 
     services.nginx = {
       virtualHosts =

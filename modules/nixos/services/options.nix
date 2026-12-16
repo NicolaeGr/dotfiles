@@ -99,6 +99,8 @@ let
     options = {
       # Null inherits the server-level rules.
       access = mkOpt (types.nullOr accessType) null;
+      # Null proxies to the entry's port.
+      port = mkOpt (types.nullOr types.str) null;
       extraConfig = linesOpt;
     };
   };
@@ -155,7 +157,19 @@ let
     };
   };
 
-  serviceModule = {
+  envEntry =
+    name:
+    types.submodule {
+      options = {
+        path = mkOpt types.str "/var/lib/app-env/${name}.env";
+        owner = mkOptDesc types.str "root" "User who may read and edit the file.";
+        required = mkOptDesc (types.listOf types.str) [ ] "Keys that need a value before `units` start.";
+        optional = mkOpt (types.listOf types.str) [ ];
+        units = mkOptDesc (types.listOf types.str) [ ] "Systemd services to restart when the file changes.";
+      };
+    };
+
+  serviceModule = { name, ... }: {
     options = {
       host = mkReq types.str;
       enable = mkOpt types.bool true;
@@ -167,6 +181,9 @@ let
         l4 = mkOpt (types.attrsOf l4Entry) { };
         internal = mkOpt (types.attrsOf internalEntry) { };
       };
+      env = mkOptDesc (types.nullOr (
+        envEntry name
+      )) null "Env file kept on the host, created from a template when missing.";
       container = mkOptDesc (types.nullOr (
         types.submodule {
           options = {

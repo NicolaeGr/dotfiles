@@ -92,7 +92,7 @@ let
           exit 0
         fi
 
-        echo "building $head"
+        echo "building $(git_ log -1 --format='%h %s')"
         just_ _pre_build
 
         # Build as the repo owner so the git flake fetch passes libgit2's

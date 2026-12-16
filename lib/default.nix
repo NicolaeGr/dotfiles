@@ -39,4 +39,12 @@
     else
       storePath;
 
+  pin = name: lib.importJSON (self + "/pins/${name}.json");
+
+  pinnedFlake =
+    name:
+    let
+      p = lib.importJSON (self + "/pins/${name}.json");
+    in
+    builtins.getFlake "github:${p.owner}/${p.repo}/${p.rev}?narHash=${lib.escapeURL p.narHash}";
 }

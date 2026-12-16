@@ -1,0 +1,49 @@
+name: Bump
+
+run-name: Bump ${{ inputs.app }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Name of the file in pins/
+        required: true
+      digests:
+        description: For image pins, "<image>=sha256:<digest> ..."
+
+concurrency:
+  group: bump-${{ inputs.app }}
+
+permissions:
+  contents: write
+
+jobs:
+  bump:
+    runs-on: ubuntu-24.04
+    env:
+      APP: ${{ inputs.app }}
+      DIGESTS: ${{ inputs.digests }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            extra-substituters = https://nicolaegr.cachix.org
+            extra-trusted-public-keys = nicolaegr.cachix.org-1:wHSo9o0JcmUWG7+/tfFjFErV+3ZcToIYmtcDyTv1SDc=
+
+      - name: Update the pin
+        run: |
+          read -ra digests <<<"$DIGESTS"
+          ./pins/update.sh "$APP" "${digests[@]}"
+
+      - name: Commit
+        run: |
+          git diff --quiet -- pins && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "bump $APP" -- pins
+          git pull --rebase
+          git push

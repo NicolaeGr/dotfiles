@@ -1,0 +1,8 @@
+{
+  "type": "flake",
+  "owner": "NicolaeGr",
+  "repo": "mnemo",
+  "branch": "main",
+  "rev": "9a919df861a38105a5f63b563bbef7675d27654e",
+  "narHash": "sha256-kiTzKMuuHGgLzgTBlkTNQWk1pTGzem4BlCvGkl0ILOA="
+}
