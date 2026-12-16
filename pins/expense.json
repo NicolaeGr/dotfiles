@@ -2,12 +2,12 @@
   "type": "image",
   "images": {
     "server": {
-      "name": "ghcr.io/nicolaegr/expense-server",
-      "digest": "sha256:6785a026de79397b61f7439983ffa6d9545ad12a1029aac5fe63ec5dbffb47cd"
+      "name": "ghcr.io/adrian-237/expense-server",
+      "digest": "sha256:294c5cc324de830ebe36bed5b53031edd828761aff349370bcfb4fb2e7aa3eee"
     },
     "client": {
-      "name": "ghcr.io/nicolaegr/expense-client",
-      "digest": "sha256:aae595f2bcc09a075a8989cbf5d081e524f27710bebb304332bc9c25892d7cd8"
+      "name": "ghcr.io/adrian-237/expense-client",
+      "digest": "sha256:edfb9545fb63573ad6393fd362a2c22bc9258ce10d608962423e96e5a42f4f65"
     }
   }
 }
