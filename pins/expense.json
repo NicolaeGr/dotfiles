@@ -3,11 +3,11 @@
   "images": {
     "server": {
       "name": "ghcr.io/nicolaegr/expense-server",
-      "digest": "sha256:48d22d73ff521a1c8476c38481a75ac8e1e6fd99fb845c7ea79ef4fc9d1e9387"
+      "digest": "sha256:1c6e0bdc6e4168ff77efe97a0ab3e7b985b0be8e02bbf98594d5da6bf8d77cdd"
     },
     "client": {
       "name": "ghcr.io/nicolaegr/expense-client",
-      "digest": "sha256:c04242c9e7d3cf42f1961609f6875f8acfb63e04c2e60364f8ef448d613860d5"
+      "digest": "sha256:78af0b1261f8bbc410053bcb887dd49ee19a8c5c8938d087e6969cf267281c80"
     }
   }
 }
