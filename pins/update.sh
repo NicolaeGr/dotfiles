@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Usage: pins/update.sh <name> [<image>=sha256:<digest> ...]
+# Usage: pins/update.sh <name> [<image>=ghcr.io/<owner>/<name>@sha256:<digest> ...]
 set -euo pipefail
 
-name=${1:?usage: pins/update.sh <name> [<image>=sha256:<digest> ...]}
+name=${1:?usage: pins/update.sh <name> [<image>=ghcr.io/<owner>/<name>@sha256:<digest> ...]}
 shift
 [[ $name =~ ^[a-z0-9-]+$ ]] || {
 	echo "invalid pin name" >&2; exit 1
@@ -30,19 +30,24 @@ flake)
 	;;
 image)
 	[ $# -gt 0 ] || {
-		echo "image pins need <image>=sha256:<digest>" >&2; exit 1
+		echo "image pins need <image>=<reference>" >&2
+		exit 1
 	}
 	for arg in "$@"; do
-		image=${arg%%=*} digest=${arg#*=}
-		[[ $digest =~ ^sha256:[0-9a-f]{64}$ ]] || {
-			echo "invalid digest for $image" >&2; exit 1
+		image=${arg%%=*} ref=${arg#*=}
+		[[ $ref =~ ^ghcr\.io/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$ ]] || {
+			echo "invalid reference for $image" >&2
+			exit 1
 		}
 		jq -e --arg i "$image" '.images | has($i)' "$file" >/dev/null || {
-			echo "$name has no image $image" >&2; exit 1
+			echo "$name has no image $image" >&2
+			exit 1
 		}
 	done
 	for arg in "$@"; do
-		set_pin --arg i "${arg%%=*}" --arg d "${arg#*=}" '.images[$i].digest = $d'
+		ref=${arg#*=}
+		set_pin --arg i "${arg%%=*}" --arg n "${ref%@*}" --arg d "${ref#*@}" \
+			'.images[$i] = {name: $n, digest: $d}'
 	done
 	;;
 *)

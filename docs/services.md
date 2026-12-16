@@ -267,7 +267,7 @@ Apps with their own deploys are pinned in `pins/<name>.json` instead of `flake.n
 | `flake` | Commit and `narHash` | `configLib.pinnedFlake "mnemo"`, the flake's outputs |
 | `image` | A digest per image   | `configLib.pin "expense"`, the parsed JSON             |
 
-An app's CI builds it, then starts the `Bump` workflow in this repo with `gh workflow run bump.yml -f app=<name>`. Image pins also pass `-f digests="server=sha256:... client=sha256:..."`. The workflow commits the new pin to `main`, and the push webhook makes lumix rebuild.
+An app's CI builds it, then starts the `Bump` workflow in this repo with `gh workflow run bump.yml -f app=<name>`. Image pins also pass `-f digests="server=ghcr.io/<owner>/<name>@sha256:... client=..."`. The workflow commits the new pin to `main`, and the push webhook makes lumix rebuild.
 
 The app's repo needs a `DOTFILES_TOKEN` secret: a fine-grained token for this repo with `Actions: Read and write`.
 

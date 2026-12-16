@@ -9,7 +9,7 @@ on:
         description: Name of the file in pins/
         required: true
       digests:
-        description: For image pins, "<image>=sha256:<digest> ..."
+        description: For image pins, "<image>=ghcr.io/<owner>/<name>@sha256:<digest> ..."
 
 concurrency:
   group: bump-${{ inputs.app }}

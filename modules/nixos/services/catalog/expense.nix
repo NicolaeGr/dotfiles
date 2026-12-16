@@ -8,7 +8,7 @@
 }:
 let
   domain = "expense.electrolit.biz";
-  db = "expsense";
+  db = "expense";
 
   images = (configLib.pin "expense").images;
 
