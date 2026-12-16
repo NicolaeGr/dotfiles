@@ -1,0 +1,99 @@
+/* ==UserStyle==
+ * @name     workspaces
+ * @include  main
+ * ==/UserStyle== */
+
+@property --uc-ws-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #37adff;
+}
+
+:root {
+  transition: --uc-ws-accent 250ms ease;
+}
+
+tab-group[uc-ws-other] {
+  display: none !important;
+}
+
+#vertical-tabs:has(> #uc-ws-bar) {
+  flex-direction: column;
+}
+
+#vertical-tabs > #tabbrowser-tabs {
+  flex: 1;
+  min-height: 0;
+}
+
+#uc-ws-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  flex-shrink: 0;
+}
+
+sidebar-main:not([expanded]) #uc-ws-bar {
+  flex-direction: column;
+}
+
+.uc-ws-btn {
+  appearance: none;
+  border: none;
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: color-mix(in srgb, currentColor 70%, transparent);
+  background: transparent;
+  cursor: default;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.uc-ws-btn[uc-ws-emoji] {
+  font-size: 15px;
+  filter: grayscale(1) opacity(0.6);
+}
+
+.uc-ws-btn:hover,
+.uc-ws-btn[dragover] {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.uc-ws-btn[active] {
+  color: var(--uc-ws-btn-color);
+  background: color-mix(in srgb, var(--uc-ws-btn-color) 22%, transparent);
+  filter: none;
+}
+
+.uc-ws-btn[dragover] {
+  outline: 2px dashed var(--uc-ws-btn-color);
+  outline-offset: -2px;
+}
+
+.uc-ws-add {
+  font-size: 18px;
+  font-weight: 400;
+}
+
+/* Container markers only on tabs whose container differs from their workspace's */
+.tabbrowser-tab[usercontextid]:not([uc-ws-foreign]) {
+  --tab-border-color-selected: transparent;
+  --tab-border-color-selected-leading: transparent;
+  --tab-border-color-selected-trailing: transparent;
+  --tab-border-color-accent: transparent;
+
+  .tab-context-line {
+    display: none !important;
+  }
+}

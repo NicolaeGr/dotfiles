@@ -56,7 +56,10 @@ let
     mkdir -p $out/JS $out/CSS
     cp ${floating-urlbar}/JS/replace-new-tab.uc.js $out/JS/
     cp ${floating-urlbar}/CSS/firefox-floating-urlbar.uc.css $out/CSS/
-    cp ${./container-workspaces.uc.js} $out/JS/container-workspaces.uc.js
+    cp ${./librewolf/workspaces.uc.js} $out/JS/workspaces.uc.js
+    cp ${./librewolf/floating-urlbar-extras.uc.js} $out/JS/floating-urlbar-extras.uc.js
+    cp ${./librewolf/workspaces.uc.css} $out/CSS/workspaces.uc.css
+    cp ${./librewolf/zen.uc.css} $out/CSS/zen.uc.css
   '';
 
   profileRoot = ".config/librewolf/librewolf";
@@ -85,11 +88,9 @@ lib.mkIf config.local.gui.enable {
       user_pref("sidebar.verticalTabs", true);
       user_pref("privacy.userContext.enabled", true);
       user_pref("privacy.userContext.ui.enabled", true);
-      user_pref("uc.workspaces.sharedPins", false); // true = shared pins that follow into their container
-      user_pref("uc.workspaces.debug", true);       // turn off once it works
 
-      // Closing a workspace's last tab must leave the empty-workspace page open
-      // instead of closing the window.
+      // Closing a workspace's last tab opens a new tab there instead of closing
+      // the window with the other workspaces' tabs in it.
       user_pref("browser.tabs.closeWindowWithLastTab", false);
     '';
   };

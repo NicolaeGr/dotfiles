@@ -1,0 +1,94 @@
+/* ==UserStyle==
+ * @name     zen look
+ * @include  main
+ * ==/UserStyle== */
+
+:root {
+  --uc-zen-gap: 8px;
+  --uc-zen-radius: 10px;
+  --uc-zen-base: light-dark(#eeedf2, #19191d);
+  --uc-zen-accent: var(--uc-ws-accent, #37adff);
+  --uc-zen-tab-selected: light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.1));
+  --uc-zen-tab-hover: light-dark(rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.05));
+
+  --toolbox-bgcolor: transparent !important;
+  --toolbox-bgcolor-inactive: transparent !important;
+  --toolbar-bgcolor: transparent !important;
+  --toolbar-background-color: transparent !important;
+  --chrome-content-separator-color: transparent !important;
+}
+
+:root > body {
+  background:
+    radial-gradient(ellipse at 0% 0%, color-mix(in oklab, var(--uc-zen-accent) 30%, transparent), transparent 65%),
+    radial-gradient(ellipse at 100% 100%, color-mix(in oklab, var(--uc-zen-accent) 12%, transparent), transparent 60%),
+    var(--uc-zen-base) !important;
+}
+
+#navigator-toolbox,
+#nav-bar,
+#PersonalToolbar,
+#browser,
+#sidebar-container,
+sidebar-main,
+#vertical-tabs {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#nav-bar {
+  padding-block: 2px;
+}
+
+#tabbrowser-tabbox {
+  margin: 0 var(--uc-zen-gap) var(--uc-zen-gap) 0;
+}
+
+#tabbrowser-tabpanels .browserContainer {
+  --content-scrollbar-inset-block: var(--uc-zen-radius);
+  --content-scrollbar-inset-inline-start: var(--uc-zen-radius);
+  --content-scrollbar-inset-inline-end: var(--uc-zen-radius);
+  border: none !important;
+  border-radius: var(--uc-zen-radius) !important;
+  box-shadow:
+    0 0 0 1px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.06)),
+    0 2px 12px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.35)) !important;
+}
+
+#tabbrowser-tabpanels {
+  background: transparent !important;
+}
+
+:root:is([inDOMFullscreen], [fullscreenNavToolboxHidden]) {
+  #tabbrowser-tabbox {
+    margin: 0;
+  }
+
+  #tabbrowser-tabpanels .browserContainer {
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+}
+
+#tabbrowser-tabs[orient="vertical"] {
+  .tab-background {
+    border-radius: 8px !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  .tabbrowser-tab:hover .tab-background {
+    background: var(--uc-zen-tab-hover) !important;
+  }
+
+  .tabbrowser-tab:is([selected], [multiselected]) .tab-background {
+    background: var(--uc-zen-tab-selected) !important;
+    box-shadow: 0 1px 3px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.3)) !important;
+  }
+
+  .tabbrowser-tab:not(:hover, [selected]) .tab-close-button {
+    visibility: hidden;
+  }
+}
