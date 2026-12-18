@@ -1,0 +1,8 @@
+background = rgb({{ background_strip }})
+base = rgb({{ lighter_background_strip }})
+alternate_base = rgb({{ selection_strip }})
+text = rgb({{ foreground_strip }})
+bright_text = rgb({{ background_strip }})
+link_text = rgb({{ accent_strip }})
+accent = rgb({{ accent_strip }})
+accent_secondary = rgb({{ magenta_strip }})
