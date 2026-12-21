@@ -14,7 +14,7 @@ let
       fqdn = "unsafe.tsi.electrolit.biz";
     };
     "safe.tsi" = {
-      address = "10.250.0.11";
+      address = "10.250.0.20";
       port = 22;
       fqdn = "safe.tsi.electrolit.biz";
     };
