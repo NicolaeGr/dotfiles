@@ -28,12 +28,16 @@ in
       enable = true;
       nssmdns4 = true;
       openFirewall = true;
-      inherit (cfg) denyInterfaces;
 
-      publish = {
-        enable = true;
-        addresses = true;
-        userServices = true;
+      settings = {
+        server = {
+          deny-interfaces = cfg.denyInterfaces;
+        };
+        publish = {
+          "disable-publishing" = false;
+          "disable-user-service-publishing" = false;
+          "publish-addresses" = true;
+        };
       };
     };
   };
