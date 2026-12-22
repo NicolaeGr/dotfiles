@@ -20,7 +20,12 @@
     enable32Bit = true;
   };
 
-  boot.kernelPackages = pkgs.linuxPackages_7_3;
+  hardware.nvidia = {
+    powerManagement.enable = true;
+    powerManagement.finegrained = true;
+  };
+
+  boot.kernelPackages = pkgs.linuxPackages_6_12;
 
   boot.kernelModules = [ "acpi_call" ];
   boot.extraModulePackages = with config.boot.kernelPackages; [ acpi_call ];
@@ -29,4 +34,6 @@
     "amdgpu.backlight=0"
     "nvidia_drm.fbdev=1"
   ];
+
+  environment.systemPackages = [ pkgs.brightnessctl ];
 }

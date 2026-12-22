@@ -4,6 +4,9 @@
   lib,
   ...
 }:
+let
+  hasNtsync = lib.versionAtLeast config.boot.kernelPackages.kernel.version "6.14";
+in
 {
   imports = [ ./jc.nix ];
 
@@ -95,13 +98,13 @@
       stable.lutris
     ];
 
-    boot.kernelModules = [ "ntsync" ];
-    services.udev.packages = [
+    boot.kernelModules = lib.optionals hasNtsync [ "ntsync" ];
+    services.udev.packages = lib.optionals hasNtsync [
       (pkgs.writeTextDir "lib/udev/rules.d/70-ntsync.rules" ''
         KERNEL=="ntsync", MODE="0660", TAG+="uaccess"
       '')
     ];
-    boot.initrd.kernelModules = [ "ntsync" ];
+    boot.initrd.kernelModules = lib.optionals hasNtsync [ "ntsync" ];
 
     environment.sessionVariables.STEAM_EXTRA_COMPAT_TOOLS_PATHS = "\${HOME}/.steam/root/compatibilitytools.d";
   };
