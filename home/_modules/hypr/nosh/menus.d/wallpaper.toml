@@ -29,7 +29,17 @@ path = "~/Media/images/Wallpapers"
 extensions = ["png", "jpg", "jpeg", "webp"]
 
 [menu.wallpapers.action]
-command = ["awww", "img", "{item.path}"]
+command = [
+    "awww",
+    "img",
+    "--transition-type",
+    "center",
+    "--transition-duration",
+    "0.9",
+    "--transition-bezier",
+    "0.4,0,0.2,1",
+    "{item.path}",
+]
 after = "close"
 
 [menu.wallpapers.actions.open]
