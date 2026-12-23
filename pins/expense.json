@@ -3,11 +3,11 @@
   "images": {
     "server": {
       "name": "ghcr.io/adrian-237/expense-server",
-      "digest": "sha256:ffcac30551c1372045b097c8c9952ae4e3e8a6c014dbb769aef0f970b4aefce5"
+      "digest": "sha256:f0ca15715643124b7f470c5429194e17b6ffc25113f0ca4caf43c6ac0e101175"
     },
     "client": {
       "name": "ghcr.io/adrian-237/expense-client",
-      "digest": "sha256:2f5c70f59a1464e0b48ada4790f5c82e053a1338fe9f936ef95389796a6063f3"
+      "digest": "sha256:e668f1df11625eda26b2cda5b3dd4af7485c17c6a12e2186bea9cfb19a4bd879"
     }
   }
 }
