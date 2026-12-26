@@ -6,7 +6,7 @@
 
     ingress.http."jf.electrolit.biz" = {
       port = "http";
-      access = "public";
+      access = "private";
       extraConfig = ''
         client_max_body_size 20M;
 

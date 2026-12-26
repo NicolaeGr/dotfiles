@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="flake.nix"><img src="https://img.shields.io/badge/Nix-flake-5277C3?style=flat&logo=nixos&logoColor=white" alt="Nix flake"></a>
-  <a href="hosts/_common/default.nix"><img src="https://img.shields.io/badge/NixOS-26.05-5277C3?style=flat&logo=nixos&logoColor=white" alt="NixOS 26.05"></a>
+  <a href="hosts/_common/default.nix"><img src="https://img.shields.io/badge/NixOS-26.11-5277C3?style=flat&logo=nixos&logoColor=white" alt="NixOS 26.11"></a>
   <a href="home/_modules/hypr"><img src="https://img.shields.io/badge/Hyprland-Lua-58E1FF?style=flat&logo=wayland&logoColor=white" alt="Hyprland configured in Lua"></a>
   <a href="secrets"><img src="https://img.shields.io/badge/secrets-sops-5C8DBC?style=flat" alt="Secrets managed with sops"></a>
 </p>
